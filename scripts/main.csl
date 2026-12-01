@@ -20,7 +20,7 @@ intro_started :: proc(p: Player) -> bool { return p.screen == 2 || p.rounds > 0;
 intro_learned :: proc(p: Player) -> bool { return p.total_hits >= 4; }
 
 ao_start :: proc() {
-
+    load_music_database();
 }
 
 ao_update :: proc(dt: float) {

@@ -22,8 +22,8 @@ begin_song :: proc(p: Player, custom: bool = false, test: bool = false, schedule
         for n: p.playing_mod.notes { append_runtime_note(p, n); }
     } else {
         p.playing_mod = null;
-        p.song = clamp(p.song,0,11); p.bpm = song_bpms[p.song]; p.stage = song_stage(p.song);
-        p.song_length = song_beats[p.song].(float) * 60 / p.bpm;
+        p.song = clamp(p.song,0,song_count()-1); p.bpm = song_bpm(p.song); p.stage = song_stage(p.song);
+        p.song_length = song_beats(p.song).(float) * 60 / p.bpm;
         build_stock_chart(p);
     }
     ensure_note_index(p);
@@ -35,8 +35,8 @@ begin_song :: proc(p: Player, custom: bool = false, test: bool = false, schedule
     desc := SFX.default_sfx_desc(); desc.specific_to_player = p; desc.entity_to_follow = p.entity.id;
     desc.volume = p.volume; desc.channel = .MUSIC; desc.delay = max(0,p.start_time-get_time());
     source_song := custom ? p.playing_mod.audio : p.song;
-    desc.speed = p.bpm / song_bpms[clamp(source_song,0,11)];
-    desc.loop = custom && p.song_length > song_beats[clamp(source_song,0,11)].(float) * 60 / p.bpm;
+    desc.speed = p.bpm / song_bpm(clamp(source_song,0,song_count()-1));
+    desc.loop = custom && p.song_length > song_beats(clamp(source_song,0,song_count()-1)).(float) * 60 / p.bpm;
     p.audio_id = SFX.play(get_asset(SFX_Asset, music_path(source_song)),desc);
     rebuild_stage_props(p);
 }

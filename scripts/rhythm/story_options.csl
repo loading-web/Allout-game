@@ -20,14 +20,14 @@ start_week :: proc(p: Player, week: int) {
     if week<0 || week>=5 || !week_unlocked(p,week) { return; }
     p.story_active=true; p.story_week=week; p.story_score=0; p.story_misses=0;
     p.story_judged=0; p.story_weight=0; p.story_new_unlock=false;
-    p.mode=0; p.song=week_first[week]; p.opponent_id="";
+    p.mode=0; p.song=week_first(week); p.opponent_id="";
     begin_song(p);
 }
 story_song_finished :: proc(p: Player) {
     if !p.story_active || p.using_custom || p.in_test || p.mode!=0 || p.result!="VICTORY" { return; }
     p.story_score+=p.score; p.story_misses+=p.misses;
     p.story_judged+=p.judged; p.story_weight+=p.weight;
-    if p.song < week_last[p.story_week] {
+    if p.song < week_last(p.story_week) {
         p.screen=14; p.story_deadline=get_time()+1.5;
         return;
     }
@@ -46,7 +46,7 @@ return_to_weeks :: proc(p: Player) {
 update_story_and_calibration :: proc(p: Player) {
     if p.screen==14 && get_time()>=p.story_deadline {
         // The final song cannot enter this branch, even after a state sync.
-        if p.story_active && p.song>=week_first[p.story_week] && p.song<week_last[p.story_week] {
+        if p.story_active && p.song>=week_first(p.story_week) && p.song<week_last(p.story_week) {
             p.song+=1; begin_song(p);
         } else { return_to_weeks(p); }
     }
@@ -107,7 +107,7 @@ bind_story_options :: proc(p: Player) {
     UI.uidoc_bind_bool("song-transition",p.screen==14);
     UI.uidoc_bind_bool("calibration",p.screen==13);
     UI.uidoc_bind_bool("week-unlocked",p.story_new_unlock);
-    UI.uidoc_bind_text("week-title",`WEEK {p.story_week+1} / {week_names[p.story_week]}`);
+    UI.uidoc_bind_text("week-title",`WEEK {p.story_week+1} / {week_display_name(p.story_week)}`);
     UI.uidoc_bind_text("week-score",int_text(p.story_score));
     UI.uidoc_bind_text("week-misses",int_text(p.story_misses));
     UI.uidoc_bind_text("week-accuracy",p.story_judged>0 ? float_text(p.story_weight/p.story_judged.(float)*100,decimals=2)+"%" : "100%");
